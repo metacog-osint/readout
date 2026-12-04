@@ -13,6 +13,8 @@ Representative or spokesperson), which has no ISO country code, so items are pla
 """
 from __future__ import annotations
 
+import re
+
 from . import claims, places, text
 
 LIST = "https://www.eeas.europa.eu/eeas/press-material_en"
@@ -22,6 +24,10 @@ BASE = "https://www.eeas.europa.eu"
 LABELS = ("Press release", "Statement/Declaration", "Speech/Remark", "Other", "Media advisory", "Article",
           "Opinion", "Interview", "Statement", "Declaration", "Speech", "Remarks")
 ISSUER = "EU"
+# The page also lists other EU bodies' items (eib.org, ...), each under its own terms; only links on the EEAS,
+# Council and Commission sites are kept.
+KEPT_LINK = re.compile(r"^https://(www\.eeas\.europa\.eu|www\.consilium\.europa\.eu|commission\.europa\.eu|"
+                       r"([a-z0-9-]+\.)?ec\.europa\.eu)/")
 
 
 def page_urls() -> list[str]:
@@ -60,7 +66,7 @@ def parse(body: bytes) -> list[dict]:
 
 
 def record(c: dict) -> dict | None:
-    if not c.get("day") or not c["url"].startswith("https://"):
+    if not c.get("day") or not KEPT_LINK.match(c["url"]):
         return None
     cls = claims.classify(c["title"])
     ccs, _, _ = places.countries_in(c["title"])
