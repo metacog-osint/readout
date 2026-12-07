@@ -65,8 +65,18 @@ SOURCES = {
               "descriptor": "The AU's own record of a Peace and Security Council communiqué or press statement: "
                             "meeting number, date and the countries it concerned."},
 }
+SOURCES["votes"] = {
+    "id": "cr-unsc", "publisher": "Corpus of Resolutions: UN Security Council (CR-UNSC), Fobbe, Gasbarri and Ridi, "
+                                 "on Zenodo; vote records compiled from the UN Digital Library",
+    "licence": "CC0 1.0 Universal public domain dedication; symbol, date, vote counts, members' votes and links only",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "independence_group": "un-dhl", "source_type": "official record (UN Security Council), compiled by researchers",
+    "descriptor": "An adopted Security Council resolution: its symbol, vote date, the count in favour, against and "
+                  "abstaining, how each member voted, and the countries the corpus tags. The corpus is versioned "
+                  "and lags the Council by months."}
 REQUIREMENT = {"kremlin": ["RO-PIR-1", "RO-EEI-1"], "govuk": ["RO-PIR-1", "RO-EEI-1"],
-               "eeas": ["RO-PIR-1", "RO-EEI-1"], "unsc": ["RO-PIR-2"], "aupsc": ["RO-PIR-3"]}
+               "eeas": ["RO-PIR-1", "RO-EEI-1"], "unsc": ["RO-PIR-2"], "aupsc": ["RO-PIR-3"],
+               "votes": ["RO-PIR-2"]}
 STATEMENT_LANES = ("kremlin", "govuk", "eeas")
 ISSUER_NAMES = {"EU": "the European Union", "UN": "the UN Security Council", "AU": "the African Union"}
 CLAIM_WORDS = {"deescalation": "says fighting or a deployment is easing", "denial": "denies an act or a part in one",
@@ -152,6 +162,19 @@ def summary(r: dict, sd: dict | None = None) -> str:
         where = f", on {_where(r['countries_mentioned'])}" if r.get("countries_mentioned") else ""
         return (f"The UN Security Council {did}{where} ({r['doc']}, {_day_text(r['published_at'])}). "
                 f"Readout keeps the UN's number, date and link; the UN's own text is at the link.")
+    if lane == "votes":
+        v = r.get("votes") or {}
+
+        def part(n, word, names):
+            return f"{n} {word}" + (f" ({', '.join(names)})" if names else "")
+        how = (f"unanimously ({v.get('yes')} in favour)" if v.get("unanimous") else
+               f"{v.get('yes')} in favour, " + part(v.get("no"), "against", v.get("against")) + ", "
+               + part(v.get("abstain"), "abstaining", v.get("abstained")))
+        where = f" on {_where(r['countries_mentioned'])}" if r.get("countries_mentioned") else ""
+        ver = (r.get("corpus") or {}).get("version")
+        return (f"On {_day_text(r['published_at'])} the UN Security Council adopted resolution {r['doc']}{where}, "
+                f"{how}. From the CR-UNSC corpus{f', version {ver}' if ver else ''}, which lags the Council; "
+                f"the resolution itself is at the UN Digital Library link.")
     if lane == "aupsc":
         where = f" on {_where(r['countries_mentioned'])}" if r.get("countries_mentioned") else ""
         num = f" of its {r['meeting']}th meeting" if r.get("meeting") else ""
@@ -172,6 +195,8 @@ def summary(r: dict, sd: dict | None = None) -> str:
 def title(r: dict) -> str:
     if r["lane"] == "unsc":
         return f"UN Security Council meeting {r['doc']}"
+    if r["lane"] == "votes":
+        return f"UN Security Council resolution {r['doc']}"
     if r["lane"] == "aupsc":
         return f"AU PSC {r['doc_type']}" + (f", meeting {r['meeting']}" if r.get("meeting") else "")
     who = {"kremlin": "Kremlin", "govuk": "UK", "eeas": "EU"}[r["lane"]]
@@ -213,6 +238,9 @@ def feature(r: dict, generated: str, sd: dict | None = None) -> dict:
         props["event_time_precision"] = "day"
     if lane == "unsc":
         props["council"] = {"doc": r["doc"], **(r.get("outcome") or {})}
+    if lane == "votes":
+        props["council"] = {"doc": r["doc"], "adopted": True, "resolutions": [r["doc"].removeprefix("S/RES/")],
+                            "votes": r.get("votes") or {}, "corpus": r.get("corpus") or {}}
     if lane == "aupsc":
         props["psc"] = {"meeting": r.get("meeting"), "doc_type": r["doc_type"]}
     if sd and stmt:
@@ -275,10 +303,12 @@ def build_feed(records: list[dict], generated: str, say_do: dict | None = None,
                     "Kremlin, CC BY 4.0 with reference to en.kremlin.ru; GOV.UK, Open Government Licence v3.0 "
                     "(contains public sector information licensed under the Open Government Licence v3.0); EEAS, "
                     "reuse with acknowledgement (Commission Decision 2011/833/EU), title, date and link only; UN and "
-                    "AU records, when enabled, number, date and link only."),
+                    "AU records, when enabled, number, date and link only; Security Council votes from the CR-UNSC corpus, "
+                    "CC0 1.0."),
         "attribution": ("Readout, The Intelligence Company. Sources: President of Russia (en.kremlin.ru); GOV.UK "
                         "(Foreign, Commonwealth & Development Office, Ministry of Defence, Prime Minister's Office); "
-                        "European External Action Service. Say-do pairs point to items of other TIC programs."),
+                        "European External Action Service; Corpus of Resolutions: UN Security Council (Fobbe, Gasbarri "
+                        "and Ridi, Zenodo). Say-do pairs point to items of other TIC programs."),
         "language_key": LANGUAGE_KEY,
         "note": ("Official statements as their speakers published them: claims, not facts. Tier is routine for "
                  "every item. The say-do block lists other TIC programs' anomalies and warnings in the same countries "

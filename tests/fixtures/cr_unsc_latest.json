@@ -1,0 +1,25 @@
+{
+  "id": 99000001,
+  "metadata": {
+    "title": "Fixture corpus record",
+    "version": "2030-04-01",
+    "publication_date": "2030-04-02",
+    "license": {
+      "id": "cc-zero"
+    }
+  },
+  "files": [
+    {
+      "key": "CR-UNSC_2030-04-01_Codebook.pdf",
+      "links": {
+        "self": "https://zenodo.org/api/records/99000001/files/CR-UNSC_2030-04-01_Codebook.pdf/content"
+      }
+    },
+    {
+      "key": "CR-UNSC_2030-04-01_ALL_CSV_META.zip",
+      "links": {
+        "self": "https://zenodo.org/api/records/99000001/files/CR-UNSC_2030-04-01_ALL_CSV_META.zip/content"
+      }
+    }
+  ]
+}

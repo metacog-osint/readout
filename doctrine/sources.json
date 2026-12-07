@@ -48,6 +48,15 @@
       "independence_group": "un-dhl"
     },
     {
+      "id": "cr-unsc",
+      "name": "Corpus of Resolutions: UN Security Council (CR-UNSC), Fobbe, Gasbarri and Ridi, Zenodo concept record 15154519: the newest version's ALL_CSV_META file, one row per adopted resolution with members' votes",
+      "url": "https://zenodo.org/records/15154519",
+      "licence": "CC0 1.0 Universal public domain dedication (Zenodo record licence and each row's license column, read 7 Dec 2026). The corpus compiles its vote records from the UN Digital Library; Readout reads the corpus only. Published: symbol, vote date, vote counts, each member's vote, the corpus's country tags, links to the UN Digital Library record and the corpus; no resolution text or title. The corpus is versioned and lags the Council (version 2026-08-19 runs to S/RES/2815 of 30 Jan 2026)",
+      "use": "ingest",
+      "grade": "A2",
+      "independence_group": "un-dhl"
+    },
+    {
       "id": "au-psc",
       "name": "AU Peace and Security Department RSS (www.peaceau.org/en/rss): PSC communiqués and press statements",
       "url": "https://www.peaceau.org/en/page/42-psc",

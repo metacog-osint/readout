@@ -23,9 +23,10 @@
       "id": "RO-PIR-2",
       "type": "pir",
       "parent": "RO-REQ-1",
-      "question": "Which resolutions has the UN Security Council adopted or failed to adopt, on which countries, unanimously or not, and was a veto cast?",
+      "question": "Which resolutions has the UN Security Council adopted or failed to adopt, on which countries, unanimously or not, and was a veto cast, and how did each member vote?",
       "series": [
-        "un_press_sc"
+        "un_press_sc",
+        "cr_unsc"
       ]
     },
     {
