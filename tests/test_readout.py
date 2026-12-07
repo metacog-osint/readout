@@ -113,6 +113,13 @@ class Lanes(unittest.TestCase):
         self.assertEqual(r["time_precision"], "day")
         self.assertIsNone(r["excerpt"])
 
+    def test_eeas_keeps_only_eeas_council_and_commission_links(self):
+        card = {"label": "Press release", "title": "Made-up notice", "day": "2026-11-02"}
+        keep = ["https://www.eeas.europa.eu/a", "https://transport.ec.europa.eu/b", "https://ec.europa.eu/c"]
+        drop = ["https://www.eib.org/en/press/d", "https://ec.europa.eu.example.org/e"]
+        out = eeas.build([dict(card, url=u) for u in keep + drop])
+        self.assertEqual(sorted(r["url"] for r in out), sorted(keep))
+
     def test_eeas_empty_page_fails(self):
         with self.assertRaises(ValueError):
             eeas.parse(b"<html><body><h3>Nothing</h3></body></html>")
