@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "doctrine" / "kit" / "python"))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from readout import aupsc, claims, eeas, feed, govuk, kremlin, places, saydo, text, unsc  # noqa: E402
+from readout import aupsc, claims, eeas, feed, govuk, kremlin, places, saydo, text, unsc, votes  # noqa: E402
 from tic_doctrine import contract, registers, tips  # noqa: E402
 
 from fixture_getter import FIX, getter  # noqa: E402
@@ -141,6 +141,31 @@ class Lanes(unittest.TestCase):
         self.assertEqual(recs[0]["countries_mentioned"], ["SD"])
         self.assertTrue(recs[0]["url"].startswith("https://www.peaceau.org/"))
 
+    def test_votes(self):
+        ver = votes.latest(getter(votes.LATEST))
+        self.assertEqual(ver["version"], "2030-04-01")
+        self.assertTrue(ver["url"].endswith("_ALL_CSV_META.zip/content"))
+        recs = votes.build(votes.parse(getter(ver["url"])), ver)
+        self.assertEqual(len(recs), 12)  # the row without a resolution symbol is dropped
+        top = recs[0]
+        self.assertEqual(top["doc"], "S/RES/2911 (2030)")
+        self.assertEqual((top["votes"]["yes"], top["votes"]["no"], top["votes"]["abstain"]), (12, 1, 2))
+        self.assertEqual(top["votes"]["against"], ["Algeria"])
+        self.assertEqual(top["votes"]["abstained"], ["China", "Russian Federation"])
+        self.assertEqual(top["votes"]["members"]["Republic of Korea"], "yes")
+        self.assertFalse(top["votes"]["unanimous"])
+        self.assertTrue(recs[-1]["votes"]["unanimous"])
+        self.assertEqual(recs[-1]["countries_mentioned"], ["SD", "SS"])
+        self.assertTrue(all(r["title"] is None and r["url"].startswith("https://digitallibrary.un.org/record/")
+                            for r in recs))
+        self.assertIn("Algeria", feed.summary(top))
+
+    def test_votes_needs_cc0(self):
+        body = json.loads(getter(votes.LATEST))
+        body["metadata"]["license"] = {"id": "cc-by-4.0"}
+        with self.assertRaises(ValueError):
+            votes.latest(json.dumps(body).encode())
+
     def test_text_helpers(self):
         self.assertEqual(text.utc("2026-11-25T20:30:00+04:00"), "2026-11-25T16:30:00Z")
         self.assertEqual(text.day_dots("25.11.2026"), "2026-11-25")
@@ -258,7 +283,8 @@ class EndToEnd(unittest.TestCase):
         self.assertNotIn("[fixture: UN text]", txt)
         self.assertNotIn("[fixture: AU text]", txt)
         self.assertNotIn("Fixture lede", txt)
-        self.assertNotIn("Abyei", txt)  # the UN heading is read for its facts, then dropped
+        self.assertNotIn("Abyei", txt)
+        self.assertNotIn("resolution title", txt)  # the corpus's UN titles and summaries are not kept  # the UN heading is read for its facts, then dropped
 
     def test_terms_scan_catches_leaks(self):
         bad = self.root / "bad.json"

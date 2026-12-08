@@ -6,7 +6,8 @@
     python tools/readout.py check                 # registers, feed linter, terms scan
 
 Lanes: kremlin, govuk and eeas (statements, on), unsc and aupsc (held: off until their terms are cleared; enable one
-with READOUT_ALLOW_HELD=unsc,aupsc), and suite (the say-do side: other TIC programs' anomalies and warnings, read from
+with READOUT_ALLOW_HELD=unsc,aupsc), votes (Security Council resolutions and members' votes from the CC0 CR-UNSC
+corpus, on), and suite (the say-do side: other TIC programs' anomalies and warnings, read from
 the suite bus through the doctrine kit's tips module).
 
 collect never falls back to made-up data. A lane that fails keeps its last good copy (from_previous) or stays empty,
@@ -27,13 +28,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "doctrine" / "kit" / "python"))
 
-from readout import aupsc, eeas, feed, fetch, govuk, kremlin, saydo, unsc  # noqa: E402
+from readout import aupsc, eeas, feed, fetch, govuk, kremlin, saydo, unsc, votes  # noqa: E402
 from tic_doctrine import contract, registers, tips  # noqa: E402
 from tic_doctrine.lint import check_header  # noqa: E402
 
-LANES = ["kremlin", "govuk", "eeas", "unsc", "aupsc", "suite"]
+LANES = ["kremlin", "govuk", "eeas", "unsc", "aupsc", "votes", "suite"]
 HELD = ("unsc", "aupsc")
-STATEMENT_LANES = ["kremlin", "govuk", "eeas", "unsc", "aupsc"]
+STATEMENT_LANES = ["kremlin", "govuk", "eeas", "unsc", "aupsc", "votes"]
 HELD_ENV = "READOUT_ALLOW_HELD"
 
 
@@ -98,6 +99,20 @@ def _lane_aupsc(raw_dir, now, getter, env):
     return {"records": aupsc.build(entries), "extra": {"entries_read": len(entries)}}, [rec]
 
 
+def _lane_votes(raw_dir, now, getter, env):
+    body, rec = fetch.fetch("cr-unsc", votes.LATEST, raw_dir, "json", timeout=60, getter=getter, gz=True,
+                            headers={"Accept": "application/json"})
+    ver = votes.latest(body)
+    zbody, zrec = fetch.fetch("cr-unsc", ver["url"], raw_dir, "zip", timeout=120, getter=getter)
+    rows = votes.parse(zbody)
+    records = votes.build(rows, ver)
+    if len(records) < 10:
+        raise ValueError(f"CR-UNSC gave only {len(records)} usable resolutions")
+    return {"records": records, "extra": {"rows_read": len(rows), "corpus_version": ver["version"],
+                                          "corpus_record": ver["page"],
+                                          "newest_resolution": records[0]["doc"]}}, [rec, zrec]
+
+
 def interests() -> dict:
     return json.loads((ROOT / "doctrine" / "interests.json").read_text(encoding="utf-8"))
 
@@ -131,7 +146,7 @@ def _lane_suite(raw_dir, now, getter, env, prev_tips=None):
 
 
 LANE_FN = {"kremlin": _lane_kremlin, "govuk": _lane_govuk, "eeas": _lane_eeas, "unsc": _lane_unsc,
-           "aupsc": _lane_aupsc, "suite": _lane_suite}
+           "aupsc": _lane_aupsc, "votes": _lane_votes, "suite": _lane_suite}
 
 
 def collect(root: Path = ROOT, getter=None, only: list[str] | None = None, now: str | None = None,
@@ -242,6 +257,7 @@ ALLOWED_URL_PREFIXES = (
     "https://en.kremlin.ru/", "https://www.gov.uk/", "https://www.nationalarchives.gov.uk/doc/open-government-licence/",
     "https://www.eeas.europa.eu/", "https://www.consilium.europa.eu/", "https://ec.europa.eu/",
     "https://commission.europa.eu/", "https://press.un.org/en/", "https://www.peaceau.org/",
+    "https://digitallibrary.un.org/record/", "https://zenodo.org/records/",
     "https://readout.theintelligence.company", "https://theintelligence.company",
     "https://github.com/metacog-osint/", "https://creativecommons.org/",
 )
@@ -277,7 +293,7 @@ def terms_scan(paths: list[Path]) -> list[str]:
                 st = row.get("statement") or row
                 if lane not in EXCERPT_LANES_ALLOWED and (st.get("excerpt") or st.get("quotes")):
                     errs.append(f"{p.name}: {lane} item carries text, which its terms do not allow")
-                if lane in ("unsc", "aupsc") and row.get("lane") and row.get("title"):
+                if lane in ("unsc", "aupsc", "votes") and row.get("lane") and row.get("title"):
                     errs.append(f"{p.name}: {lane} item carries the publisher's title")
     return errs
 

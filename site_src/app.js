@@ -23,7 +23,7 @@
 
   var S, NAMES, statements = [], councils = [], filtered = [];
   var CALM = { deescalation: 1, denial: 1, assurance: 1 };
-  var SPEAKER = { kremlin: "Kremlin", govuk: "UK government", eeas: "EU (EEAS)", unsc: "UN Security Council", aupsc: "AU PSC" };
+  var SPEAKER = { kremlin: "Kremlin", govuk: "UK government", eeas: "EU (EEAS)", unsc: "UN Security Council", aupsc: "AU PSC", votes: "UN Security Council" };
   var PROG = { watchfloor: "Watchfloor", noisefloor: "Noisefloor", wake: "Wake", blackout: "Blackout", cordon: "Cordon", launch: "Launch" };
   function cname(c) { return NAMES[c] || c; }
   function places(list) { return (list || []).map(cname).join(", "); }
@@ -133,7 +133,13 @@
           if (o.veto) { out.push("veto mentioned"); }
           if (o.presidential_statement) { out.push("presidential statement"); }
           if ((o.resolutions || []).length) { out.push("resolution " + o.resolutions.join(", ")); }
-          var label = i.lane === "unsc" ? i.doc : (i.doc_type + (i.meeting ? ", meeting " + i.meeting : ""));
+          var v = i.votes;
+          if (v) {
+            out.push("adopted " + v.yes + "-" + v.no + "-" + v.abstain + (v.unanimous ? ", unanimously" : ""));
+            if ((v.against || []).length) { out.push("against: " + v.against.join(", ")); }
+            if ((v.abstained || []).length) { out.push("abstained: " + v.abstained.join(", ")); }
+          }
+          var label = (i.lane === "unsc" || i.lane === "votes") ? i.doc : (i.doc_type + (i.meeting ? ", meeting " + i.meeting : ""));
           return "<tr id='" + esc(i.id) + "'><td>" + esc(stamp(i)) + "</td><td>" + esc(SPEAKER[i.lane]) + "</td><td>" + link(i.url, label) +
             "</td><td>" + esc(out.join("; ") || (i.lane === "unsc" ? "meeting" : "")) + "</td><td>" + esc(places(i.countries_mentioned)) + "</td></tr>";
         }).join("") + "</tbody></table></div>";
@@ -143,6 +149,7 @@
 
   function lanes() {
     var label = { kremlin: "Kremlin Atom feed", govuk: "GOV.UK search API", eeas: "EEAS press material", unsc: "UN Security Council meetings coverage",
+      votes: "UN Security Council votes (CR-UNSC corpus, CC0)",
       aupsc: "AU Peace and Security Council RSS", suite: "The suite's findings (COP bus and live feeds)" };
     document.getElementById("lanes").innerHTML = "<ul class='small'>" + Object.keys(S.lanes).map(function (k) {
       var l = S.lanes[k];
@@ -162,7 +169,7 @@
   fetch("data/snapshot.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (data) {
     S = data; NAMES = data.country_names || {};
     statements = S.items.filter(function (i) { return i.lane === "kremlin" || i.lane === "govuk" || i.lane === "eeas"; });
-    councils = S.items.filter(function (i) { return i.lane === "unsc" || i.lane === "aupsc"; });
+    councils = S.items.filter(function (i) { return i.lane === "unsc" || i.lane === "aupsc" || i.lane === "votes"; });
     ["f-lane", "f-claim", "f-q"].forEach(function (id) { document.getElementById(id).addEventListener("input", applyFilters); });
     if (T && T.mountSettings) { T.mountSettings(document.getElementById("time-settings")); }
     if (T && T.onChange) { T.onChange(render); }

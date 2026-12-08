@@ -16,6 +16,8 @@ ROUTES = {
     "https://press.un.org/en/content/security-council/meetings-coverage": "unsc_p1.html",
     "https://press.un.org/en/content/security-council/meetings-coverage?page=1": "unsc_p2.html",
     "http://www.peaceau.org/en/rss": "aupsc.xml",
+    "https://zenodo.org/api/records/15154519/versions/latest": "cr_unsc_latest.json",
+    "https://zenodo.org/api/records/99000001/files/CR-UNSC_2030-04-01_ALL_CSV_META.zip/content": "cr_unsc_meta.zip",
     "https://cop.theintelligence.company/data/today.geojson": "bus.geojson",
 }
 

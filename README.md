@@ -7,6 +7,8 @@ words, and holds it against what the suite's sensors saw:
 - **UK government** (GOV.UK search API): news, speeches and statements from the Foreign, Commonwealth & Development
   Office, the Ministry of Defence and the Prime Minister's Office.
 - **European Union** (EEAS press material): press releases, statements, declarations and speeches.
+- **UN Security Council votes** (CR-UNSC corpus on Zenodo, CC0): the newest 100 adopted resolutions, with the
+  counts and how each member voted. The corpus is versioned and lags the Council by months.
 - **UN Security Council** and **African Union Peace and Security Council**: built and **held**, off until each
   publisher's terms are cleared.
 
@@ -29,9 +31,10 @@ until their publishers say yes. `READOUT_BUS` points the say-do check at another
 Sources and terms: the Kremlin (CC BY 4.0 with a reference to en.kremlin.ru; RIA Novosti and TASS photos are
 excluded, and none are kept), GOV.UK (Open Government Licence v3.0), the EEAS (reuse with acknowledgement,
 Commission Decision 2011/833/EU; title, date and link only), the UN (personal, non-commercial use, no
-redistribution; number, date, outcome and link only, held) and the AU (no redistribution or compilation without
+redistribution; number, date, outcome and link only, held), the Corpus of Resolutions: UN Security Council by Fobbe,
+Gasbarri and Ridi (CC0 1.0; symbol, date, votes and links only) and the AU (no redistribution or compilation without
 written permission; held). Not read: the US State Department, whose site refused the build environment's browser on
-25 Nov 2026, and UN Digital Library voting records, whose terms need the Library's approval for automated downloads.
+25 Nov 2026, and UN Digital Library voting records directly, whose terms need the Library's approval for automated downloads.
 The test fixtures are made up in each source's shape; none is a real statement. The feed's own text is CC BY 4.0;
 the code's licence is below.
 

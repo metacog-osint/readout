@@ -15,12 +15,22 @@ Official statements in the speakers' own words, read each run from their public 
   listing. Kept: title, category, date and link. Reuse with acknowledgement (Commission Decision 2011/833/EU). The
   page gives a date, not a time, so these items carry day precision.
 
+- **UN Security Council votes** (Corpus of Resolutions: UN Security Council, CR-UNSC, by Fobbe, Gasbarri and Ridi
+  on Zenodo; CC0 1.0). The newest corpus version's metadata file, one row per adopted resolution: the symbol, vote
+  date, counts in favour, against, abstaining and not voting, how each member voted, and the countries the corpus
+  tags. The newest 100 resolutions are kept, with links to the UN Digital Library record and the corpus; no
+  resolution text or title. The corpus compiles its vote records from the UN Digital Library, and Readout reads the
+  corpus only. It is versioned and lags the Council by months (version 2026-08-19 runs to 30 January 2026), and only
+  adopted resolutions carry votes, so drafts that failed or were vetoed are not in this lane. The lane stops if the
+  record's licence is no longer CC0.
+
 Two lanes are built and **held**, off until their terms are cleared:
 
 - **UN Security Council** (UN meetings coverage). The press release number, date, link, the resolutions adopted,
   whether unanimously, failed or vetoed, and the countries named. The UN's terms allow personal, non-commercial use
   and no redistribution, so the heading and lede are read to derive those facts and then dropped. How each member
-  voted is in the UN Digital Library, whose terms forbid automated downloads without its approval: not fetched.
+  voted is in the UN Digital Library, whose terms forbid automated downloads without its approval: not fetched
+  (the votes lane above reads the CC0 corpus instead).
 - **African Union Peace and Security Council** (peaceau.org RSS). Meeting number, date, link and the countries
   named. peaceau.org forbids redistribution and derivative works without written permission.
 
