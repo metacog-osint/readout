@@ -227,7 +227,7 @@ class SayDo(unittest.TestCase):
         self.assertEqual(sum(1 for t in merged if t["kept"]), 1)
 
     def test_interests_are_sound(self):
-        self.assertEqual(tips.check_interests(json.loads((ROOT / "doctrine" / "interests.json").read_text())), [])
+        self.assertEqual(tips.check_interests(json.loads((ROOT / "doctrine" / "interests.json").read_text(encoding="utf-8"))), [])
 
 
 class EndToEnd(unittest.TestCase):
@@ -236,8 +236,8 @@ class EndToEnd(unittest.TestCase):
         cls.root = workdir()
         cls.snap = cli.collect(root=cls.root, getter=getter, now=NOW, env=ALL)
         cli.build_site(root=cls.root)
-        cls.feed = json.loads((cls.root / "site" / "data" / "feed.geojson").read_text())
-        cls.page = json.loads((cls.root / "site" / "data" / "snapshot.json").read_text())
+        cls.feed = json.loads((cls.root / "site" / "data" / "feed.geojson").read_text(encoding="utf-8"))
+        cls.page = json.loads((cls.root / "site" / "data" / "snapshot.json").read_text(encoding="utf-8"))
 
     def test_every_lane_read(self):
         self.assertEqual({k: v["status"] for k, v in self.snap["lanes"].items()},
@@ -272,14 +272,14 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(snap["lanes"]["unsc"]["status"], "held")
         self.assertEqual(snap["records"]["aupsc"], [])
         cli.build_site(root=root)
-        doc = json.loads((root / "site" / "data" / "feed.geojson").read_text())
+        doc = json.loads((root / "site" / "data" / "feed.geojson").read_text(encoding="utf-8"))
         self.assertFalse(any(f["properties"]["statement"]["lane"] in ("unsc", "aupsc") for f in doc["features"]))
         self.assertEqual(doc["health"]["un-press-sc"]["last_error"], "held for terms")
         self.assertEqual(cli.check_all(root), [])
 
     def test_no_un_or_au_text_published(self):
-        txt = (self.root / "site" / "data" / "feed.geojson").read_text() + \
-            (self.root / "site" / "data" / "snapshot.json").read_text()
+        txt = (self.root / "site" / "data" / "feed.geojson").read_text(encoding="utf-8") + \
+            (self.root / "site" / "data" / "snapshot.json").read_text(encoding="utf-8")
         self.assertNotIn("[fixture: UN text]", txt)
         self.assertNotIn("[fixture: AU text]", txt)
         self.assertNotIn("Fixture lede", txt)
